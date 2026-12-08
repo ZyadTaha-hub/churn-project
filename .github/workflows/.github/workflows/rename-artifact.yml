@@ -1,0 +1,21 @@
+name: rename-artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename the model artifact and remove this workflow
+        run: |
+          git mv synthetic/artifacts/1-churn_pipeline.joblib synthetic/artifacts/churn_pipeline.joblib
+          git rm -q .github/workflows/rename-artifact.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Name the synthetic model artifact churn_pipeline.joblib"
+          git push
