@@ -1,3 +1,4 @@
+import json
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -8,9 +9,8 @@ st.set_page_config(page_title="KKBox Churn Predictor", page_icon="🎵", layout=
 
 BASE = Path(__file__).resolve().parent
 ART_DIR = BASE / "artifacts"
-SCORES_FILE = BASE / "customers_scored.csv.gz"
-if not SCORES_FILE.exists():
-    SCORES_FILE = BASE / "data" / "customers_scored.csv.gz"
+STATS_FILE = BASE / "dashboard_stats.json"
+LOOKUP_FILE = BASE / "customers_lookup.csv"
 
 THRESHOLD_HIGH = 0.90
 THRESHOLD_MEDIUM = 0.30
@@ -27,12 +27,17 @@ def load_assets():
 
 
 @st.cache_data(show_spinner=False)
-def load_scores():
-    if not SCORES_FILE.exists():
+def load_stats():
+    if not STATS_FILE.exists():
         return None
-    df = pd.read_csv(SCORES_FILE, dtype={"customer_id": str, "risk_tier": str})
-    df["monthly_value"] = (df["avg_paid"] / df["plan_days"].replace(0, np.nan) * 30).round(1)
-    return df
+    return json.loads(STATS_FILE.read_text(encoding="utf-8"))
+
+
+@st.cache_data(show_spinner=False)
+def load_lookup():
+    if not LOOKUP_FILE.exists():
+        return None
+    return pd.read_csv(LOOKUP_FILE, dtype={"customer_id": str, "risk_tier": str})
 
 
 def tier_of(prob):
@@ -77,7 +82,8 @@ def show_result(prob, is_cancel, is_auto_renew, payment_plan_days, n_transaction
 
 
 model, scaler, feature_cols = load_assets()
-scores = load_scores()
+stats = load_stats()
+lookup = load_lookup()
 
 st.title("🎵 نظام التنبؤ بمغادرة العملاء (KKBox Churn Prediction)")
 
@@ -94,19 +100,20 @@ with tab_lookup:
     st.subheader("ابحث عن عميل برقمه")
     st.markdown("اكتب رقم العميل بالشكل `C000123`، وهتلاقي درجته وشرحته والتوصية المناسبة ليه.")
 
-    if scores is None:
-        st.error("ملف درجات العملاء (`customers_scored.csv.gz`) مش موجود في الريبو.")
+    if lookup is None:
+        st.error("ملف البحث (`customers_lookup.csv`) مش موجود في الريبو.")
     else:
-        example_id = str(scores["customer_id"].iloc[10669])
-        st.caption(f"الملف فيه **{len(scores):,} عميل**، من `{scores['customer_id'].iloc[0]}` "
-                   f"لـ `{scores['customer_id'].iloc[-1]}`. جرّب مثلاً `{example_id}`.")
+        example_id = "C010670" if (lookup["customer_id"] == "C010670").any() else str(lookup["customer_id"].iloc[0])
+        st.caption(f"البحث متاح على **{len(lookup):,} عميل** من إجمالي "
+                   f"{stats['customers_scored']:,} عميل اتقيّموا بالموديل. جرّب مثلاً `{example_id}`.")
 
         customer_id = st.text_input("رقم العميل", placeholder=example_id, key="lookup_id").strip().upper()
 
         if customer_id:
-            row = scores[scores["customer_id"] == customer_id]
+            row = lookup[lookup["customer_id"] == customer_id]
             if row.empty:
-                st.error(f"مفيش عميل بالرقم **{customer_id}**. راجع الرقم (الشكل `C000123`) أو جرّب الرقم اللي فوق.")
+                st.error(f"مفيش عميل بالرقم **{customer_id}** في العينة المتاحة للبحث. "
+                         f"راجع الرقم (الشكل `C000123`) أو جرّب الرقم اللي فوق.")
             else:
                 r = row.iloc[0]
                 prob = float(r["risk_score"])
@@ -139,73 +146,66 @@ with tab_lookup:
 # ----------------------------------------------------------------------------
 with tab_dash:
     st.subheader("الصورة الكبيرة")
-    if scores is None:
-        st.error("ملف درجات العملاء (`customers_scored.csv.gz`) مش موجود في الريبو.")
+    if stats is None:
+        st.error("ملف أرقام اللوحة (`dashboard_stats.json`) مش موجود في الريبو.")
     else:
-        high = scores[scores["risk_tier"] == "High"]
-        churn_rate = float(scores["is_churn"].mean())
-        rev_at_risk = float(high["monthly_value"].sum())
-
         m1, m2, m3, m4 = st.columns(4)
-        m1.metric("عملاء اتقيّموا", f"{len(scores):,}")
-        m2.metric("نسبة المغادرة الفعلية", f"{churn_rate * 100:.1f}%")
-        m3.metric("عملاء خطر مرتفع", f"{len(high):,}", f"{len(high) / len(scores) * 100:.1f}% من الإجمالي")
-        m4.metric("إيراد شهري معرض للخطر", f"{rev_at_risk:,.0f} NTD",
-                  f"{rev_at_risk / max(scores['monthly_value'].sum(), 1) * 100:.1f}% من الإيراد")
+        m1.metric("عملاء اتقيّموا", f"{stats['customers_scored']:,}")
+        m2.metric("نسبة المغادرة الفعلية", f"{stats['churn_rate'] * 100:.1f}%")
+        m3.metric("عملاء خطر مرتفع", f"{stats['high_risk_customers']:,}",
+                  f"{stats['high_risk_share'] * 100:.1f}% من الإجمالي")
+        m4.metric("إيراد شهري معرض للخطر", f"{stats['monthly_revenue_at_risk']:,.0f} NTD",
+                  f"{stats['monthly_revenue_at_risk'] / max(stats['monthly_revenue_total'], 1) * 100:.1f}% من الإيراد")
 
         st.caption(
-            f"الأرقام محسوبة على عينة الـ 288,424 عميل اللي الموديل اتدرب عليهم ومعاهم معاملات. "
+            f"كل الأرقام فوق محسوبة على الـ {stats['customers_scored']:,} عميل اللي اتقيّموا بالموديل، "
+            f"والبحث بالرقم متاح على عينة من {len(lookup):,} عميل منهم. "
             f"«نسبة المغادرة الفعلية» هي نسبة اللي سابوا فعلاً في الليبل، مش توقع الموديل. "
-            f"إجمالي اللي دفعوه العملاء المعرضين للخطر: {high['total_paid'].sum():,.0f} NTD."
+            f"إجمالي اللي دفعوه العملاء المعرضين للخطر: {stats['total_paid_high']:,.0f} NTD."
         )
         st.divider()
 
-        tier_order = ["High", "Medium", "Low"]
-        by_tier = (scores.groupby("risk_tier")["is_churn"].agg(["mean", "size"])
-                   .reindex(tier_order).dropna())
-        by_tier["churn_pct"] = by_tier["mean"] * 100
-        by_tier["label"] = [TIER_AR[t] for t in by_tier.index]
-
-        bands = pd.cut(scores["n_transactions"], bins=[0, 1, 2, 5, 10, 10000],
-                       labels=["معاملة واحدة", "معاملتين", "3-5", "6-10", "أكتر من 10"])
-        by_tx = scores.groupby(bands, observed=True)["is_churn"].agg(["mean", "size"])
-        by_tx["churn_pct"] = by_tx["mean"] * 100
-
-        by_ar = scores.assign(ar=scores["auto_renew"].map({1: "التجديد مُفعّل", 0: "التجديد مُغلق"}))
-        by_ar = by_ar.groupby("ar", observed=True)["is_churn"].agg(["mean", "size"])
-        by_ar["churn_pct"] = by_ar["mean"] * 100
+        by_tier = pd.DataFrame(stats["by_tier"])
+        by_tx = pd.DataFrame(stats["by_transactions"])
+        by_ar = pd.DataFrame(stats["by_auto_renew"])
 
         c1, c2, c3 = st.columns(3)
         with c1:
             st.markdown("**نسبة المغادرة حسب شريحة الخطر**")
-            st.bar_chart(by_tier.set_index("label")["churn_pct"], height=260, color="#e76f51")
-            st.caption(" · ".join(f"{r.label}: {r.churn_pct:.1f}% ({int(r['size']):,} عميل)"
-                                  for _, r in by_tier.iterrows()))
+            chart = by_tier.assign(label=[TIER_AR[t] for t in by_tier["tier"]],
+                                   pct=(by_tier["churn_rate"] * 100).round(1))
+            st.bar_chart(chart.set_index("label")["pct"], height=260, color="#e76f51")
+            st.caption(" · ".join(f"{r.label}: {r.pct:.1f}% ({r.customers:,} عميل)"
+                                  for r in chart.itertuples()))
         with c2:
             st.markdown("**نسبة المغادرة حسب عدد المعاملات**")
-            st.bar_chart(by_tx["churn_pct"], height=260, color="#2a9d8f")
-            st.caption(" · ".join(f"{i}: {r.churn_pct:.1f}% ({int(r['size']):,} عميل)" for i, r in by_tx.iterrows()))
+            chart = by_tx.assign(label=[{"1": "معاملة واحدة", "2": "معاملتين", "3-5": "3-5",
+                                         "6-10": "6-10", "11+": "أكتر من 10"}.get(b, b)
+                                        for b in by_tx["band"]],
+                                 pct=(by_tx["churn_rate"] * 100).round(1))
+            st.bar_chart(chart.set_index("label")["pct"], height=260, color="#2a9d8f")
+            st.caption(" · ".join(f"{r.label}: {r.pct:.1f}% ({r.customers:,} عميل)"
+                                  for r in chart.itertuples()))
         with c3:
             st.markdown("**نسبة المغادرة حسب التجديد التلقائي**")
-            st.bar_chart(by_ar["churn_pct"], height=260, color="#264653")
-            st.caption(" · ".join(f"{i}: {r.churn_pct:.1f}% ({int(r['size']):,} عميل)"
-                                  for i, r in by_ar.iterrows()))
+            chart = by_ar.assign(label=[("التجديد مُفعّل" if s == 1 else "التجديد مُغلق") for s in by_ar["state"]],
+                                 pct=(by_ar["churn_rate"] * 100).round(1))
+            st.bar_chart(chart.set_index("label")["pct"], height=260, color="#264653")
+            st.caption(" · ".join(f"{r.label}: {r.pct:.1f}% ({r.customers:,} عميل)"
+                                  for r in chart.itertuples()))
 
         st.divider()
         st.subheader("📞 أعلى 50 عميل نتصل بيهم")
         st.caption("مرتّبين بدرجة الخطر الأول، وبعدين بالقيمة الشهرية.")
 
-        top50 = (high.sort_values(["risk_score", "monthly_value"], ascending=[False, False]).head(50))
-        if top50.empty:
-            top50 = scores.sort_values(["risk_score", "monthly_value"], ascending=[False, False]).head(50)
-
+        top50 = pd.DataFrame(stats["top50"])
         table = pd.DataFrame({
             "الرقم": top50["customer_id"].values,
             "درجة الخطر %": (top50["risk_score"] * 100).round(1).values,
-            "الشريحة": [TIER_AR[t] for t in top50["risk_tier"]],
+            "الشريحة": [TIER_AR.get(t, t) for t in top50["tier"]],
             "عدد المعاملات": top50["n_transactions"].values,
             "إجمالي المدفوع": top50["total_paid"].round(0).values,
-            "قيمة شهرية": top50["monthly_value"].values,
+            "قيمة شهرية": top50["monthly_value"].round(0).values,
             "التجديد التلقائي": np.where(top50["auto_renew"] == 1, "مُفعّل", "مُغلق"),
             "ألغى آخر معاملة": np.where(top50["cancelled_last"] == 1, "نعم", "لا"),
         })
