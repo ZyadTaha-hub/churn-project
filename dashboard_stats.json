@@ -1,0 +1,620 @@
+{
+ "customers_scored": 288424,
+ "churn_rate": 0.0622,
+ "high_risk_customers": 11163,
+ "high_risk_share": 0.0387,
+ "monthly_revenue_at_risk": 1561312.7,
+ "monthly_revenue_total": 37446934.8,
+ "total_paid_high": 7101173.0,
+ "by_tier": [
+  {
+   "tier": "High",
+   "customers": 11163,
+   "share": 0.0387,
+   "churn_rate": 0.9827
+  },
+  {
+   "tier": "Medium",
+   "customers": 4914,
+   "share": 0.017,
+   "churn_rate": 0.6038
+  },
+  {
+   "tier": "Low",
+   "customers": 272347,
+   "share": 0.9443,
+   "churn_rate": 0.0147
+  }
+ ],
+ "by_transactions": [
+  {
+   "band": "1",
+   "customers": 252534,
+   "churn_rate": 0.0428
+  },
+  {
+   "band": "2",
+   "customers": 30439,
+   "churn_rate": 0.1446
+  },
+  {
+   "band": "3-5",
+   "customers": 3728,
+   "churn_rate": 0.5437
+  },
+  {
+   "band": "6-10",
+   "customers": 779,
+   "churn_rate": 0.4827
+  },
+  {
+   "band": "11+",
+   "customers": 944,
+   "churn_rate": 0.3347
+  }
+ ],
+ "by_auto_renew": [
+  {
+   "state": 0,
+   "customers": 25776,
+   "churn_rate": 0.309
+  },
+  {
+   "state": 1,
+   "customers": 262648,
+   "churn_rate": 0.038
+  }
+ ],
+ "top50": [
+  {
+   "customer_id": "C000017",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000059",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000110",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000176",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000295",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000492",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000500",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000514",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000536",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000606",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000643",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000651",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000762",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000765",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000849",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000884",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C000931",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001034",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001193",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001210",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001222",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001441",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001465",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001520",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001552",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001559",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001594",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001601",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001661",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001668",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001683",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001707",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001747",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001765",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001772",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001808",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001820",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001849",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001862",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001888",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001903",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001939",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001960",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C001985",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C002007",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C002060",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C002064",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C002069",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C002072",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  },
+  {
+   "customer_id": "C002193",
+   "risk_score": 0.9999,
+   "tier": "High",
+   "n_transactions": 1,
+   "total_paid": 894.0,
+   "avg_paid": 894.0,
+   "monthly_value": 137.5,
+   "auto_renew": 0,
+   "cancelled_last": 0
+  }
+ ]
+}
