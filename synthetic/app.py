@@ -11,6 +11,7 @@ BASE = Path(__file__).resolve().parent
 ART_DIR = BASE / "artifacts"
 STATS_FILE = BASE / "dashboard_stats.json"
 CALL_LIST_FILE = BASE / "call_list.csv"
+CUSTOMERS_FILE = BASE / "customers_scored.csv.gz"
 
 THRESHOLD_HIGH = 0.65
 THRESHOLD_MEDIUM = 0.40
@@ -21,6 +22,11 @@ TIER_COLOR = {"High": "#d62f2f", "Medium": "#f0a30a", "Low": "#2e9e5b"}
 GENDERS = ["Female", "Male", "Other"]
 CONTRACTS = ["Month-to-month", "One year", "Two year"]
 PAYMENTS = ["Electronic check", "Mailed check", "Credit card", "Bank transfer"]
+
+GENDER_AR = {"Female": "أنثى", "Male": "ذكر", "Other": "آخر"}
+CONTRACT_AR = {"Month-to-month": "شهري", "One year": "سنة", "Two year": "سنتين"}
+PAYMENT_AR = {"Electronic check": "شيك إلكتروني", "Mailed check": "شيك بالبريد",
+              "Credit card": "بطاقة ائتمان", "Bank transfer": "تحويل بنكي"}
 
 
 @st.cache_resource
@@ -36,6 +42,14 @@ def load_stats():
 @st.cache_data(show_spinner=False)
 def load_call_list():
     return pd.read_csv(CALL_LIST_FILE)
+
+
+@st.cache_data(show_spinner=False)
+def load_customers():
+    """كل العملاء اللي اتقيّموا (99,735) — مش عينة، عشان البحث يلاقي أي رقم."""
+    if not CUSTOMERS_FILE.exists():
+        return None
+    return pd.read_csv(CUSTOMERS_FILE)
 
 
 def add_features(data):
@@ -94,22 +108,115 @@ def show_result(prob, tenure, monthly, contract, payment):
     st.info(recommendation(tenure, monthly, contract, payment))
 
 
+def parse_customer_id(raw):
+    """يرجّع رقم العميل كـ int، أو None لو الإدخال مش رقم."""
+    cleaned = raw.strip().replace(",", "").replace(" ", "")
+    if cleaned[:1] in ("C", "c"):
+        cleaned = cleaned[1:]
+    if cleaned.isdigit():
+        return int(cleaned)
+    return None
+
+
+def example_customer(customers, tier):
+    """عميل نموذجي من نص الشريحة، عشان الأمثلة تحت الخانة تبقى واقعية."""
+    sub = customers[customers["risk_tier"] == tier].copy()
+    sub["_distance"] = (sub["risk_score"] - sub["risk_score"].median()).abs()
+    return sub.nsmallest(1, "_distance").iloc[0]
+
+
 model = load_model()
 stats = load_stats()
 call_list = load_call_list()
+customers = load_customers()
 
 st.title("🧪 نظام التنبؤ بمغادرة العملاء - النسخة الاصطناعية (100 ألف عميل)")
 st.caption("نفس منهجية مشروع KKBox، بس على الداتا الاصطناعية (100,000 عميل): "
            "HistGradientBoosting على ROC-AUC = "
            f"{stats['test_roc_auc']:.3f} على بيانات الاختبار.")
 
-tab_score, tab_dash = st.tabs([
+tab_lookup, tab_score, tab_dash = st.tabs([
+    "🔍 بحث برقم العميل",
     "🧪 تقييم عميل",
     "📊 لوحة خدمة العملاء",
 ])
 
 # ----------------------------------------------------------------------------
-# 1) تقييم عميل من الفورم
+# 1) البحث برقم العميل
+# ----------------------------------------------------------------------------
+with tab_lookup:
+    st.subheader("ابحث عن عميل برقمه")
+    st.markdown("الداتا الاصطناعية مفيهاش أسماء عملاء خالص، فالبحث برقم العميل "
+                "(CustomerID) اللي من 1 لـ 100,000. اكتب الرقم وهتلاقي بيانات العميل "
+                "ودرجة الخطر والتوصية على طول.")
+
+    if customers is None:
+        st.error("ملف بيانات العملاء (`customers_scored.csv.gz`) مش موجود في الريبو.")
+    else:
+        high_example = example_customer(customers, "High")
+        low_example = example_customer(customers, "Low")
+        st.caption(
+            f"البحث متاح على **{len(customers):,} عميل** — كل اللي اتقيّموا بالموديل، مش عينة. "
+            f"جرّب مثلاً `{int(high_example['customer_id'])}` (خطر مرتفع) "
+            f"أو `{int(low_example['customer_id'])}` (عميل مستقر)."
+        )
+
+        cid_raw = st.text_input("رقم العميل", placeholder=str(int(high_example["customer_id"])),
+                                key="lookup_id")
+        cid = parse_customer_id(cid_raw) if cid_raw.strip() else None
+
+        if cid_raw.strip() and cid is None:
+            st.error(f"**{cid_raw.strip()}** مش رقم عميل. الداتا مفيهاش أسماء، "
+                     f"فاكتب رقم من 1 لـ 100,000 زي `{int(high_example['customer_id'])}`.")
+        elif cid is not None:
+            row = customers[customers["customer_id"] == cid]
+            if row.empty:
+                if 1 <= cid <= 100000:
+                    st.error(f"العميل **{cid:,}** موجود في الداتا الأصلية، بس اتشال من التقييم "
+                             f"لأن إجمالي مدفوعاته سالب (نفس فلترة النوتبوك 01: "
+                             f"{stats['rows_dropped_negative_totalcharges']} صف).")
+                else:
+                    st.error(f"مفيش عميل بالرقم **{cid}**. الأرقام المتاحة من 1 لـ 100,000.")
+            else:
+                r = row.iloc[0]
+                tenure = int(r["tenure"])
+                monthly = float(r["monthly_charges"])
+                contract = str(r["contract"])
+                payment = str(r["payment_method"])
+                total = float(r["total_charges"])
+
+                record = pd.DataFrame([{
+                    "Age": int(r["age"]), "Gender": str(r["gender"]), "Tenure": tenure,
+                    "MonthlyCharges": monthly, "Contract": contract,
+                    "PaymentMethod": payment, "TotalCharges": total,
+                }])
+                prob = float(model.predict_proba(add_features(record))[0][1])
+
+                st.divider()
+                col_record, col_result = st.columns([1, 1])
+                with col_record:
+                    st.subheader(f"👤 العميل {cid:,}")
+                    st.markdown(
+                        f"""
+- **العمر:** {int(r['age'])} سنة
+- **الجنس:** {GENDER_AR.get(str(r['gender']), r['gender'])}
+- **مدة الاشتراك:** {tenure} شهر
+- **الفاتورة الشهرية:** {monthly:,.2f}
+- **إجمالي المدفوع:** {total:,.2f}
+- **نوع العقد:** {CONTRACT_AR.get(contract, contract)}
+- **طريقة الدفع:** {PAYMENT_AR.get(payment, payment)}
+                        """
+                    )
+                    actual = int(r["actual_churn"])
+                    st.caption("النتيجة الفعلية في الداتا: "
+                               + ("ساب الخدمة فعلاً" if actual == 1 else "لسه معاه")
+                               + " — دي الليبل اللي في الداتا، مش توقع الموديل، ومكتوبة للمقارنة بس.")
+                with col_result:
+                    st.subheader("🎯 نتيجة التقييم والتوصية")
+                    show_result(prob, tenure, monthly, contract, payment)
+
+# ----------------------------------------------------------------------------
+# 2) تقييم عميل من الفورم
 # ----------------------------------------------------------------------------
 with tab_score:
     st.markdown("ادخل بيانات العميل وهتلاقي درجة الخطر وشريحته والتوصية المناسبة على طول.")
@@ -148,7 +255,7 @@ with tab_score:
         show_result(churn_prob, tenure, monthly, contract, payment)
 
 # ----------------------------------------------------------------------------
-# 2) لوحة خدمة العملاء
+# 3) لوحة خدمة العملاء
 # ----------------------------------------------------------------------------
 with tab_dash:
     st.subheader("الصورة الكبيرة")
@@ -162,7 +269,8 @@ with tab_dash:
 
     st.caption(
         f"كل الأرقام محسوبة على الـ {stats['customers_scored']:,} عميل الباقيين بعد حذف "
-        f"{stats['rows_dropped_negative_totalcharges']} صف بإجمالي مدفوعات سالب (زي النوتبوك 01). "
+        f"{stats['rows_dropped_negative_totalcharges']} صف بإجمالي مدفوعات سالب (زي النوتبوك 01)، "
+        f"والبحث برقم العميل متاح على نفس الـ {stats['customers_scored']:,} عميل كلهم. "
         f"«نسبة المغادرة الفعلية» هي نسبة اللي سابوا فعلاً في الليبل، مش توقع الموديل. "
         f"الشرائح: خطر مرتفع ≥ {THRESHOLD_HIGH:.2f}، متوسط ≥ {THRESHOLD_MEDIUM:.2f}، غير كده مستقر."
     )
