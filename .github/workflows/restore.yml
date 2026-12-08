@@ -1,0 +1,24 @@
+name: restore-teammate-files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore the original files from history
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 7628281 -- docs/project-guide-ar.pdf notebooks/phases dashboard/retention_dashboard.py
+          git show 7628281:app.py > streamlit_app.py
+          git rm -r -q notebooks/practice-synthetic-100k
+          git add -A
+          git status --short
+          git commit -m "Restore the original guide and the original file layout"
+          git push
