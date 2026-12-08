@@ -1,0 +1,6 @@
+data/
+mlruns/
+*.zip
+*.csv
+__pycache__/
+.streamlit/secrets.toml
