@@ -10,15 +10,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Restore the original files from history
+      - name: Keep the new guide beside the original
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout 7628281 -- docs/project-guide-ar.pdf notebooks/phases dashboard/retention_dashboard.py
-          git show 7628281:app.py > streamlit_app.py
-          git rm -r -q notebooks/practice-synthetic-100k
+          git cat-file blob dd002a0387b76f959801ab8e0a3347ad637c5f04 > docs/project-guide-kkbox-ar.pdf
           git add -A
           git status --short
-          git commit -m "Restore the original guide and the original file layout"
+          git commit -m "Keep the new project guide beside the original"
           git push
