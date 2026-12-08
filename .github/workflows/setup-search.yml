@@ -11,22 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Put the customer table in place and remove this workflow
+      - name: Assemble the customer table
         run: |
           set -euo pipefail
-          cd synthetic
-          f=$(ls | grep 'customers_scored\.csv\.gz$' | head -1 || true)
-          if [ -z "$f" ]; then
-            echo "no uploaded customer table found"
-            exit 1
-          fi
-          echo "found: $f"
-          if [ "$f" != "customers_scored.csv.gz" ]; then
-            git mv "$f" customers_scored.csv.gz
-          fi
-          cd ..
+          cat synthetic/*.b64.[0-9][0-9] > /tmp/all.b64
+          base64 -d /tmp/all.b64 > synthetic/customers_scored.csv.gz
+          rm -f synthetic/*.b64.[0-9][0-9]
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Name the customer table the search reads"
+          git commit -m "Add the scored customer table the ID search reads"
           git push
+          ls -l synthetic/customers_scored.csv.gz
