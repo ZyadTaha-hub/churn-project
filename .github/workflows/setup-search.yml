@@ -1,0 +1,33 @@
+name: setup-search
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the customer table in place and remove this workflow
+        run: |
+          set -euo pipefail
+          cd synthetic
+          f=$(ls | grep 'customers_scored\.csv\.gz$' | head -1 || true)
+          if [ -z "$f" ]; then
+            echo "no uploaded customer table found"
+            exit 1
+          fi
+          echo "found: $f"
+          if [ "$f" != "customers_scored.csv.gz" ]; then
+            git mv "$f" customers_scored.csv.gz
+          fi
+          cd ..
+          git rm -q .github/workflows/setup-search.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Name the customer table the search reads"
+          git push
