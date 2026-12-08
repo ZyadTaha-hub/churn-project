@@ -12,6 +12,7 @@ ART_DIR = BASE / "artifacts"
 STATS_FILE = BASE / "dashboard_stats.json"
 CALL_LIST_FILE = BASE / "call_list.csv"
 CUSTOMERS_FILE = BASE / "customers_scored.csv.gz"
+# بيانات البحث: كل الـ 99,735 عميل اللي اتقيّموا (بعد حذف الصفوف بإجمالي مدفوعات سالب).
 
 THRESHOLD_HIGH = 0.65
 THRESHOLD_MEDIUM = 0.40
